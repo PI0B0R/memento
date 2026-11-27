@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5c1f33">
+<title>Memento: pokaz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ciepły, elegancki, pewny siebie; pokaz sprzedażowy z ręki
+   IDEA: telefon jako program wesela, który przechodzi krok po kroku od sali do albumu
+   PICTURE: każdy krok jest działającym ekranem produktu, nic nie jest makietą obok
+   COLOUR and TYPE: wino #5c1f33, róż #f3d3dc, szampan #c9a86a; Cormorant Garamond + Inter
+   LAYOUT: jedna kolumna jak w telefonie, stały pasek kroków u góry i przyciski na dole */
+:root{color-scheme:light;--wine:#5c1f33;--wine2:#7a2c46;--rose:#f3d3dc;--rose2:#fbeef2;--champ:#c9a86a;--ink:#2a1a20;--muted:#6d5a61;--line:#ead9df;--ok:#2f7d4f;--warn:#a65b00}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{font:16px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:#f6eef1;min-height:100dvh}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,9vw,46px)}h2{font-size:30px}
+button,input{font:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:48px;padding:12px 18px;font-weight:600;background:var(--wine);color:#fff}
+button.sec{background:#fff;color:var(--wine);border:1px solid var(--line)}
+button.light{background:#fff;color:var(--wine)}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible{outline:3px solid var(--champ);outline-offset:2px}
+input[type=text],input[type=date],input[type=email]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-size:16px;background:#fff}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 5px}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:#fff;box-shadow:0 0 40px rgba(92,31,51,.12)}
+.top{position:sticky;top:0;z-index:10;background:var(--wine);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
+.top .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-family:"Cormorant Garamond",Georgia,serif;font-size:22px;font-weight:700}
+.who{font-size:12px;color:var(--rose)}
+.dots{display:flex;gap:6px;margin-top:8px}
+.dots button{flex:1;min-height:6px;height:6px;padding:0;border-radius:3px;background:rgba(255,255,255,.25)}
+.dots button.on{background:var(--champ)}
+main{flex:1;padding:20px 18px 110px}
+.step{display:none;animation:in .35s ease-out}.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.kicker{font-size:13px;font-weight:600;color:var(--champ);margin-bottom:6px}
+.lead{color:var(--muted);margin:8px 0 18px}
+.card{border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0;background:#fff}
+.card.rose{background:var(--rose2);border-color:var(--rose)}
+.done{display:flex;gap:10px;align-items:flex-start;background:#e3f3e8;color:#1f5134;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+.done::before{content:"✓";font-weight:700}
+.bottom{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#fff 30%);z-index:9}
+.bottom button{flex:1}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.av{flex:none;width:38px;height:38px;border-radius:50%;background:var(--rose);color:var(--wine);display:grid;place-items:center;font-weight:600;font-size:14px}
+.list .nm{flex:1}.list .ph{font-size:13px;color:var(--muted)}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--rose2);color:var(--wine);white-space:nowrap}
+.pill.ok{background:#e3f3e8;color:var(--ok)}.pill.wait{background:#fff3d6;color:var(--warn)}
+.check{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);display:grid;place-items:center;color:#fff;font-size:14px;transition:.2s}
+.check.on{background:var(--wine);border-color:var(--wine)}
+.field{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.field span:first-child{color:var(--muted)}
+.field b.fill{animation:fill .5s ease-out}
+@keyframes fill{from{background:var(--champ);color:#fff}}
+.swatches{display:flex;gap:8px;margin-top:10px}.swatches i{width:34px;height:34px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.scan{height:4px;border-radius:2px;background:var(--rose);overflow:hidden;margin-top:12px}.scan i{display:block;height:100%;width:30%;background:var(--wine);animation:scan 1s ease-in-out infinite}
+@keyframes scan{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+/* SMS na ekranie blokady */
+.notif{background:rgba(255,255,255,.96);border-radius:18px;padding:12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.18);display:flex;gap:10px;margin:14px 0;animation:drop .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{transform:translateY(-30px);opacity:0}}
+.notif .ic{flex:none;width:36px;height:36px;border-radius:9px;background:#34c759;display:grid;place-items:center;color:#fff;font-weight:700}
+.notif .t{font-size:13px;font-weight:600}.notif .b{font-size:14px}
+.notif a{color:#0a64d8;word-break:break-all}
+/* ekran gościa */
+.guest{background:var(--wine);color:#fff;border-radius:24px;padding:22px 18px;min-height:62vh;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.mono{width:76px;height:76px;margin:0 auto;border:1.5px solid var(--champ);border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:var(--champ)}
+.gcard{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:14px 16px}
+.lic{font-size:13px;color:var(--rose)}
+.shutter{width:min(56vw,210px);aspect-ratio:1;border-radius:50%;margin:10px auto;background:#fff;color:var(--wine);border:8px solid var(--rose);box-shadow:0 0 0 2px var(--champ),0 20px 50px rgba(0,0,0,.35);font-size:22px;display:grid;place-items:center;font-family:"Cormorant Garamond",Georgia,serif}
+.counter{text-align:center;color:var(--rose)}.counter b{font-size:30px;color:#fff;font-family:"Cormorant Garamond",Georgia,serif}
+.thanks{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;width:min(92vw,440px);background:#fff;color:var(--ink);border-radius:18px;padding:14px 16px;box-shadow:0 20px 50px rgba(0,0,0,.3);display:flex;gap:12px;align-items:center;transition:.35s;pointer-events:none;z-index:30}
+.thanks.show{opacity:1;transform:translate(-50%,0)}
+.thanks .m{flex:none;width:44px;height:44px;border-radius:50%;background:var(--wine);color:var(--champ);display:grid;place-items:center;font-family:"Cormorant Garamond",Georgia,serif}
+.bow{position:fixed;left:50%;top:-120px;width:120px;margin-left:-60px;z-index:29;pointer-events:none}
+.bow.go{animation:bow 1.6s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes bow{0%{top:-120px;transform:rotate(-20deg)}55%{top:28vh;transform:rotate(8deg)}80%{transform:rotate(-3deg);opacity:1}100%{top:28vh;opacity:0}}
+.conf{position:fixed;top:-10px;width:9px;height:14px;border-radius:2px;z-index:28;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate3d(var(--dx),105vh,0) rotate(var(--r))}}
+@media(prefers-reduced-motion:reduce){.bow,.conf{display:none}.step{animation:none}}
+/* album */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.stat{background:var(--rose2);border-radius:14px;padding:10px 12px}.stat b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;color:var(--wine);line-height:1}.stat span{font-size:12px;color:var(--muted)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chips button{flex:none;min-height:36px;padding:6px 12px;border-radius:999px;font-size:13px;background:#fff;color:var(--wine);border:1px solid var(--line)}
+.chips button.on{background:var(--wine);color:#fff;border-color:var(--wine)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.tile{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--rose)}
+.tile img,.tile svg{width:100%;height:100%;object-fit:cover;display:block}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:20px 8px 7px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:11px;line-height:1.3}
+.tile .new{position:absolute;top:7px;left:7px;background:var(--champ);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px}
+.tree{font-size:13px;background:var(--rose2);border-radius:12px;padding:12px 14px;line-height:1.7;overflow-x:auto;white-space:pre}
+/* kalkulator */
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(46px,14vw,64px);color:var(--wine);line-height:1;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--wine);height:32px}
+.rangehead{display:flex;justify-content:space-between;font-size:14px;margin-top:12px}.rangehead b{white-space:nowrap}
+.note{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="row"><span class="brand">Memento</span><span class="who" id="who">pokaz</span></div>
+    <div class="dots" id="dots"></div>
+  </header>
+
+  <main>
+    <!-- 0. Start -->
+    <section class="step" data-title="Start">
+      <div class="kicker">Pokaz na żywo</div>
+      <h1>Album weselny od każdego gościa</h1>
+      <p class="lead">Goście dostają osobisty aparat w SMS-ie. Bez aplikacji i bez logowania. Każde zdjęcie trafia do albumu Pary Młodej z podpisem, kto je zrobił.</p>
+      <div class="card rose">
+        <label for="viewer" style="margin-top:0">Komu pokazujesz? (imię pojawi się w podziękowaniu)</label>
+        <input type="text" id="viewer" placeholder="np. Kasia" maxlength="30" autocomplete="off">
+      </div>
+      <p class="note">Wszystko w tym pokazie dzieje się na tym telefonie. Zdjęcia nie są nigdzie wysyłane.</p>
+    </section>
+
+    <!-- 1. Sala -->
+    <section class="step" data-title="Sala">
+      <div class="kicker">Krok 1 · Panel sali</div>
+      <h2>Sala dodaje wesele w 20 sekund</h2>
+      <p class="lead">Przy podpisaniu umowy menedżer wpisuje parę i e-mail. Resztę robi Memento.</p>
+      <div class="card">
+        <label for="s-names" style="margin-top:0">Para Młoda</label><input type="text" id="s-names" value="Ania i Tomek">
+        <label for="s-date">Data ślubu</label><input type="date" id="s-date" value="2027-06-12">
+        <label for="s-mail">E-mail pary</label><input type="email" id="s-mail" value="ania.tomek@example.com">
+        <button id="b-add" style="width:100%;margin-top:14px">Dodaj wesele</button>
+        <div id="s-done" class="done" hidden>Para dostała maila z linkiem do swojego panelu. Bez haseł i bez zakładania kont.</div>
+      </div>
+      <p class="note">Sala nie widzi numerów gości ani zdjęć. Widzi tylko, że wesele jest aktywne.</p>
+    </section>
+
+    <!-- 2. Para -->
+    <section class="step" data-title="Para">
+      <div class="kicker">Krok 2 · Panel pary</div>
+      <h2>Para robi zdjęcie zaproszenia</h2>
+      <p class="lead">AI odczytuje dane i dobiera wygląd albumu. Potem para zaznacza gości w kontaktach.</p>
+      <div class="card">
+        <button id="b-scan" style="width:100%">Zrób zdjęcie zaproszenia</button>
+        <div class="scan" id="scan" hidden><i></i></div>
+        <div id="fields" hidden>
+          <div class="field"><span>Para</span><b data-v="names"></b></div>
+          <div class="field"><span>Data</span><b data-v="date"></b></div>
+          <div class="field"><span>Ceremonia</span><b data-v="time">14:00, kościół św. Anny</b></div>
+          <div class="field"><span>Wesele</span><b data-v="venue">Sala Zacisze</b></div>
+          <div class="swatches" aria-label="Kolory albumu"><i style="background:#5c1f33"></i><i style="background:#f3d3dc"></i><i style="background:#c9a86a"></i><i style="background:#fff"></i></div>
+        </div>
+      </div>
+      <div class="card" id="contacts-card" hidden>
+        <div class="row" style="display:flex;justify-content:space-between;align-items:center"><b>Goście z kontaktów</b><span class="pill" id="sel-count">0 zaznaczonych</span></div>
+        <ul class="list" id="contacts"></ul>
+      </div>
+    </section>
+
+    <!-- 3. SMS -->
+    <section class="step" data-title="SMS">
+      <div class="kicker">Krok 3 · Dzień ślubu</div>
+      <h2>Po ceremonii każdy dostaje swój link</h2>
+      <p class="lead">SMS-y wychodzą falami, stołami, w 3 cyklach na całe wesele. Maksymalnie 3 na osobę.</p>
+      <button id="b-send" style="width:100%">Wyślij zaproszenia</button>
+      <div id="notif-slot"></div>
+      <ul class="list" id="smslist"></ul>
+    </section>
+
+    <!-- 4. Gość -->
+    <section class="step" data-title="Gość">
+      <div class="kicker">Krok 4 · Telefon gościa</div>
+      <div class="guest" id="guest">
+        <div id="g-welcome">
+          <div class="mono" id="g-mono">A&amp;T</div>
+          <h1 style="text-align:center;margin-top:10px" id="g-couple">Ania i Tomek</h1>
+          <div class="gcard" style="margin-top:14px">
+            <p class="serif" style="font-size:22px;margin:0">Cześć <span class="vname">Kasia</span>!</p>
+            <p style="margin:6px 0 0">Masz <b>40</b> klatek, jak w aparacie jednorazowym. Każde zdjęcie trafi prosto do albumu Pary Młodej.</p>
+          </div>
+          <p class="lic">Robiąc zdjęcia, przekazujesz je Parze Młodej i udzielasz jej nieodpłatnej licencji na ich prywatny użytek.</p>
+          <button class="light" id="b-start" style="width:100%;margin-top:6px">Zaczynamy</button>
+        </div>
+        <div id="g-camera" hidden>
+          <p class="serif" style="text-align:center;font-size:26px;margin:0" id="g-couple2">Ania i Tomek</p>
+          <button class="shutter" id="b-shot" aria-label="Zrób zdjęcie">Zrób<br>zdjęcie</button>
+          <input type="file" id="file" accept="image/*" capture="environment" hidden>
+          <p class="counter">Zostało <b id="left">40</b> klatek</p>
+          <p class="note" style="color:var(--rose);text-align:center;margin:0">Otworzy się zwykły aparat telefonu: pełna jakość, tryb nocny, flesz.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Album -->
+    <section class="step" data-title="Album">
+      <div class="kicker">Krok 5 · Album pary</div>
+      <h2>Wiadomo, kto zrobił każde zdjęcie</h2>
+      <p class="lead">AI rozpoznaje moment wesela i nadaje nazwy. Para filtruje po gościu albo momencie i pobiera ZIP.</p>
+      <div class="stats"><div class="stat"><b id="st-guests">8</b><span>gości</span></div><div class="stat"><b id="st-photos">0</b><span>zdjęć</span></div><div class="stat"><b id="st-active">0</b><span>aktywnych</span></div></div>
+      <div class="chips" id="chips"></div>
+      <div class="grid" id="grid"></div>
+      <div class="card"><b>Paczka ZIP dla pary</b><p class="note" style="margin:4px 0 10px">Foldery według gości, czytelne nazwy plików.</p><div class="tree" id="tree"></div></div>
+    </section>
+
+    <!-- 6. Dla sali -->
+    <section class="step" data-title="Dla sali">
+      <div class="kicker">Dla Państwa sali</div>
+      <h2>Dodatek do oferty, na którym sala zarabia</h2>
+      <p class="lead">Sala kupuje pakiety hurtowo i sprzedaje parom albo wlicza w pakiet weselny.</p>
+      <div class="card rose" style="text-align:center">
+        <div class="note">Dodatkowy zarobek sali rocznie</div>
+        <div class="big" id="profit">0 zł</div>
+        <div class="note" id="profit-sub"></div>
+      </div>
+      <div class="rangehead"><span>Wesela w roku</span><b id="v-w">40</b></div>
+      <input type="range" id="r-w" min="10" max="100" step="5" value="40" aria-label="Wesela w roku">
+      <div class="rangehead"><span>Cena dla pary</span><b id="v-p">499 zł</b></div>
+      <input type="range" id="r-p" min="349" max="699" step="50" value="499" aria-label="Cena dla pary">
+      <div class="rangehead"><span>Cena hurtowa (pakiet 10)</span><b>249 zł</b></div>
+      <div class="card">
+        <b>Oferta Sala Partnerska</b>
+        <ul style="margin:8px 0 0;padding-left:18px">
+          <li>3 pierwsze wesela za darmo</li>
+          <li>Logo sali w albumie gości</li>
+          <li>Zdjęcia sali i dekoracji na Instagram</li>
+          <li>Zero pracy: sala wpisuje tylko e-mail pary</li>
+        </ul>
+      </div>
+      <p class="note">Ceny przykładowe, do ustalenia.</p>
+    </section>
+  </main>
+
+  <nav class="bottom">
+    <button class="sec" id="b-back">Wstecz</button>
+    <button id="b-next">Rozpocznij pokaz</button>
+  </nav>
+</div>
+
+<div class="thanks" id="thanks" role="status" aria-live="polite"><div class="m" id="t-mono">A&amp;T</div><div id="t-text"></div></div>
+<svg class="bow" id="bow" hidden viewBox="0 0 120 90" aria-hidden="true">
+  <path d="M60 44C40 10 6 12 10 40c3 22 30 18 50 6z" fill="#f3d3dc" stroke="#c9a86a" stroke-width="2"/>
+  <path d="M60 44c20-34 54-32 50-4-3 22-30 18-50 6z" fill="#f3d3dc" stroke="#c9a86a" stroke-width="2"/>
+  <path d="M56 48 40 86l12-6 6 8 4-38z" fill="#e8b4c3" stroke="#c9a86a" stroke-width="2"/>
+  <path d="m64 48 16 38-12-6-6 8-4-38z" fill="#e8b4c3" stroke="#c9a86a" stroke-width="2"/>
+  <circle cx="60" cy="45" r="9" fill="#c9a86a"/>
+</svg>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const PL = { ą: 'a', ć: 'c', ę: 'e', ł: 'l', ń: 'n', ó: 'o', ś: 's', ź: 'z', ż: 'z', Ą: 'A', Ć: 'C', Ę: 'E', Ł: 'L', Ń: 'N', Ó: 'O', Ś: 'S', Ź: 'Z', Ż: 'Z' };
+const safe = (s) => s.replace(/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/g, (c) => PL[c]).replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'Gosc';
+const steps = [...document.querySelectorAll('.step')];
+const nextLabels = ['Rozpocznij pokaz', 'Dalej: panel pary', 'Dalej: dzień ślubu', 'Dalej: telefon gościa', 'Zobacz album pary', 'Dalej: korzyści dla sali', 'Od początku'];
+const contacts = [
+  ['Marek Nowak', '600 123 456'], ['Basia Kowalska', '512 345 678'], ['Kuba Wiśniewski', '501 222 333'], ['Ola Zielińska', '698 111 222'],
+  ['Ciocia Hela', '602 555 777'], ['Wujek Staszek', '515 909 101'], ['Magda Lewandowska', '664 303 404'], ['Piotr Wójcik', '733 222 111']];
+const samples = [
+  ['Marek', 'Pierwszy taniec', '21:14', ['#5c1f33', '#c9a86a']], ['Basia', 'Tort', '22:40', ['#f3d3dc', '#c9a86a']],
+  ['Ciocia Hela', 'Życzenia', '16:32', ['#7a2c46', '#f3d3dc']], ['Kuba', 'Parkiet', '23:05', ['#2a1a20', '#c9a86a']],
+  ['Wujek Staszek', 'Oczepiny', '0:20', ['#c9a86a', '#5c1f33']], ['Ola', 'Para Młoda', '17:45', ['#fbeef2', '#7a2c46']]];
+let step = 0, selected = 0, sent = false, photos = [], left = 40, filter = 'all';
+let viewer = '';
+try { viewer = localStorage.getItem('memento.demo.viewer') || ''; } catch (e) { /* */ }
+$('viewer').value = viewer;
+const vname = () => viewer.trim() || 'Kasia';
+const couple = () => $('s-names').value.trim() || 'Ania i Tomek';
+const mono = () => { const p = couple().split(/\s+i\s+|\s*&\s*/i); return p.length > 1 ? p[0][0] + '&' + p[1][0] : couple()[0]; };
+const hm = (d) => d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+
+$('dots').innerHTML = steps.map((s, i) => `<button aria-label="Krok: ${esc(s.dataset.title)}" data-i="${i}"></button>`).join('');
+$('dots').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(Number(b.dataset.i)); });
+
+function go(i) {
+  step = Math.max(0, Math.min(steps.length - 1, i));
+  steps.forEach((s, k) => s.classList.toggle('on', k === step));
+  [...$('dots').children].forEach((d, k) => d.classList.toggle('on', k <= step));
+  $('b-back').style.visibility = step ? 'visible' : 'hidden';
+  $('b-next').textContent = step === steps.length - 1 ? nextLabels[6] : nextLabels[step];
+  document.querySelectorAll('.vname').forEach((el) => { el.textContent = vname(); });
+  $('who').textContent = viewer.trim() ? 'pokaz dla: ' + viewer.trim() : 'pokaz';
+  $('g-couple').textContent = $('g-couple2').textContent = couple();
+  $('g-mono').textContent = $('t-mono').textContent = mono();
+  if (step === 5) renderAlbum();
+  if (step === 6) calc();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('b-next').addEventListener('click', () => {
+  if (step === 0) { viewer = $('viewer').value; try { localStorage.setItem('memento.demo.viewer', viewer); } catch (e) { /* */ } }
+  go(step === steps.length - 1 ? 0 : step + 1);
+});
+$('b-back').addEventListener('click', () => go(step - 1));
+
+// 1. Sala
+$('b-add').addEventListener('click', () => { $('s-done').hidden = false; $('b-add').textContent = 'Dodano'; $('b-add').disabled = true; });
+
+// 2. Zaproszenie + kontakty
+$('b-scan').addEventListener('click', () => {
+  $('b-scan').disabled = true; $('b-scan').textContent = 'AI czyta zaproszenie…'; $('scan').hidden = false;
+  setTimeout(() => {
+    $('scan').hidden = true; $('fields').hidden = false; $('b-scan').textContent = 'Zaproszenie odczytane';
+    const d = new Date($('s-date').value + 'T12:00:00');
+    const vals = { names: couple(), date: isNaN(d) ? $('s-date').value : d.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long', year: 'numeric' }) };
+    document.querySelectorAll('#fields [data-v]').forEach((el, i) => setTimeout(() => {
+      if (vals[el.dataset.v]) el.textContent = vals[el.dataset.v];
+      el.classList.add('fill');
+    }, i * 250));
+    setTimeout(showContacts, 1300);
+  }, 1500);
+});
+function showContacts() {
+  $('contacts-card').hidden = false;
+  $('contacts').innerHTML = contacts.map((c, i) => `<li><span class="av">${esc(c[0].split(' ').map((w) => w[0]).join(''))}</span><span class="nm">${esc(c[0])}<br><span class="ph">+48 ${esc(c[1])}</span></span><span class="check" id="ck${i}"></span></li>`).join('');
+  contacts.forEach((c, i) => setTimeout(() => { $('ck' + i).classList.add('on'); $('ck' + i).textContent = '✓'; selected = i + 1; $('sel-count').textContent = selected + ' zaznaczonych'; }, 300 + i * 220));
+}
+
+// 3. SMS falami
+function smsRows(states) {
+  $('smslist').innerHTML = contacts.map((c, i) => `<li><span class="av">${esc(c[0].split(' ').map((w) => w[0]).join(''))}</span><span class="nm">${esc(c[0])}<br><span class="ph">stół ${Math.floor(i / 3) + 1}</span></span><span class="pill ${states[i] === 2 ? 'ok' : states[i] === 1 ? 'wait' : ''}">${['czeka', 'wysyłanie…', 'wysłany'][states[i]]}</span></li>`).join('');
+}
+smsRows(contacts.map(() => 0));
+$('b-send').addEventListener('click', () => {
+  if (sent) return;
+  sent = true; $('b-send').disabled = true; $('b-send').textContent = 'Wysyłanie falami…';
+  const st = contacts.map(() => 0);
+  contacts.forEach((c, i) => {
+    setTimeout(() => { st[i] = 1; smsRows(st); }, i * 600);
+    setTimeout(() => { st[i] = 2; smsRows(st); if (i === contacts.length - 1) $('b-send').textContent = 'Wysłano 8 SMS-ów'; }, i * 600 + 450);
+  });
+  setTimeout(() => {
+    const link = 'memento.pl/w/' + safe(couple()).toLowerCase().replace(/_/g, '-');
+    $('notif-slot').innerHTML = `<div class="notif"><div class="ic">SMS</div><div><div class="t">${esc(couple().replace(/\s+i\s+|\s*&\s*/gi, '').replace(/\s+/g, ''))} · teraz</div><div class="b">${esc(vname())}, ${esc(couple())} zapraszają Cię do wspólnego albumu z wesela. Twój osobisty aparat: <a href="#" id="notif-link">${esc(link)}/…</a></div></div></div>`;
+    $('notif-link').addEventListener('click', (e) => { e.preventDefault(); go(4); });
+  }, 900);
+});
+
+// 4. Gość
+$('b-start').addEventListener('click', () => { $('g-welcome').hidden = true; $('g-camera').hidden = false; });
+$('b-shot').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', () => {
+  const f = $('file').files && $('file').files[0];
+  $('file').value = '';
+  if (!f) return;
+  photos.unshift({ url: URL.createObjectURL(f), at: new Date() });
+  left = Math.max(0, left - 1); $('left').textContent = left;
+  celebrate();
+  if (photos.length === 1) setTimeout(() => { $('b-next').textContent = 'Zobacz swoje zdjęcie w albumie pary'; }, 1800);
+});
+let tt = null;
+function celebrate() {
+  const bow = $('bow'); bow.hidden = false; bow.classList.remove('go'); void bow.getBoundingClientRect(); bow.classList.add('go');
+  const colors = ['#f3d3dc', '#c9a86a', '#ffffff', '#e8b4c3'];
+  for (let i = 0; i < 26; i++) {
+    const d = document.createElement('div');
+    d.className = 'conf';
+    d.style.left = Math.random() * 100 + 'vw';
+    d.style.background = colors[i % 4];
+    d.style.animationDuration = 1.6 + Math.random() * 1.4 + 's';
+    d.style.setProperty('--dx', Math.random() * 120 - 60 + 'px');
+    d.style.setProperty('--r', Math.random() * 720 - 360 + 'deg');
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 3400);
+  }
+  $('t-text').textContent = `${couple()} dziękują Ci, ${vname()}, za uchwycenie tej chwili!`;
+  $('thanks').classList.add('show');
+  clearTimeout(tt); tt = setTimeout(() => $('thanks').classList.remove('show'), 3200);
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+// 5. Album
+function art(colors, label) {
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="${esc(label)}"><defs><linearGradient id="g${esc(safe(label))}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${colors[0]}"/><stop offset="1" stop-color="${colors[1]}"/></linearGradient></defs><rect width="200" height="200" fill="url(#g${esc(safe(label))})"/><circle cx="150" cy="50" r="22" fill="#fff" opacity=".35"/><path d="M0 170 C50 120 90 150 130 120 S190 110 200 130 V200 H0Z" fill="#fff" opacity=".18"/><circle cx="80" cy="110" r="16" fill="#fff" opacity=".55"/><rect x="66" y="128" width="28" height="44" rx="12" fill="#fff" opacity=".55"/><circle cx="120" cy="106" r="16" fill="#fff" opacity=".45"/><rect x="106" y="124" width="28" height="48" rx="12" fill="#fff" opacity=".45"/></svg>`;
+}
+function items() {
+  const mine = photos.map((p, i) => ({ who: vname(), moment: 'Pokaz Memento', time: hm(p.at), url: p.url, mine: true, n: photos.length - i }));
+  const rest = samples.map((s) => ({ who: s[0], moment: s[1], time: s[2], colors: s[3] }));
+  return mine.concat(rest);
+}
+function renderAlbum() {
+  const all = items();
+  $('st-photos').textContent = 1240 + photos.length;
+  $('st-active').textContent = photos.length ? 97 : 96;
+  $('st-guests').textContent = 148;
+  const who = [...new Set(all.map((x) => x.who))];
+  $('chips').innerHTML = [['all', 'Wszyscy']].concat(who.map((w) => ['who:' + w, w]), [['m:Pierwszy taniec', 'Pierwszy taniec'], ['m:Tort', 'Tort'], ['m:Oczepiny', 'Oczepiny']])
+    .map((c) => `<button data-f="${esc(c[0])}" class="${filter === c[0] ? 'on' : ''}">${esc(c[1])}</button>`).join('');
+  const shown = all.filter((x) => filter === 'all' || filter === 'who:' + x.who || filter === 'm:' + x.moment);
+  $('grid').innerHTML = shown.map((x) => `<div class="tile">${x.url ? `<img src="${x.url}" alt="Zdjęcie od ${esc(x.who)}">` : art(x.colors, x.moment)}${x.mine ? '<span class="new">nowe</span>' : ''}<div class="cap"><b>${esc(x.who)}</b> · ${esc(x.time)}<br>${esc(x.moment)}</div></div>`).join('') || '<p class="note">Brak zdjęć dla tego filtra.</p>';
+  const lines = [`Memento_${safe(couple())}.zip`];
+  const byWho = {};
+  all.forEach((x) => { (byWho[x.who] = byWho[x.who] || []).push(x); });
+  Object.keys(byWho).slice(0, 4).forEach((w) => {
+    lines.push(`├─ ${safe(w)}/`);
+    byWho[w].slice(0, 2).forEach((x, i) => lines.push(`│   └─ ${safe(w.split(' ')[0])}_${safe(x.moment)}_${x.time.replace(':', '-')}_${String(i + 1).padStart(2, '0')}.jpg`));
+  });
+  lines.push('└─ … 148 gości, 1240 zdjęć');
+  $('tree').textContent = lines.join('\n');
+}
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { filter = b.dataset.f; renderAlbum(); } });
+
+// 6. Kalkulator
+function calc() {
+  const w = Number($('r-w').value), p = Number($('r-p').value), cost = 249;
+  $('v-w').textContent = w; $('v-p').textContent = p + ' zł';
+  const profit = w * (p - cost);
+  $('profit').textContent = profit.toLocaleString('pl-PL') + ' zł';
+  $('profit-sub').textContent = `${w} wesel × ${p - cost} zł marży na weselu`;
+}
+$('r-w').addEventListener('input', calc);
+$('r-p').addEventListener('input', calc);
+
+go(0);
+}
+</script>
+</body>
+</html>
