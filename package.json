@@ -1,0 +1,24 @@
+{
+  "name": "memento-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Memento: prototyp MVP aplikacji do zdjęć od gości weselnych",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "check": "tsc --noEmit",
+    "test": "tsx src/smoke-test.ts"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@hono/node-server": "^1.13.7",
+    "fflate": "^0.8.2",
+    "hono": "^4.6.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

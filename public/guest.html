@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#5c1f33">
+<title>Memento: aparat weselny</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: var(--wine); color: #fff; min-height: 100dvh; display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  main { flex: 1; display: flex; flex-direction: column; max-width: 520px; width: 100%; margin: 0 auto; padding: 24px 20px; }
+  .screen { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .couple { font-size: clamp(34px, 9vw, 46px); text-align: center; margin-top: 8px; }
+  .date { text-align: center; color: var(--rose); font-size: 14px; }
+  .monogram { width: 84px; height: 84px; margin: 8px auto 0; border: 1.5px solid var(--champ); border-radius: 50%;
+    display: grid; place-items: center; font-family: "Cormorant Garamond", Georgia, serif; font-size: 30px; color: var(--champ); }
+  .card { background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 16px; padding: 16px 18px; }
+  .card p { margin: 0; }
+  .license { font-size: 14px; color: var(--rose); }
+  .big { background: #fff; color: var(--wine); font-size: 18px; padding: 16px; border-radius: 14px; }
+  .shutter-wrap { flex: 1; display: grid; place-items: center; }
+  .shutter { width: min(64vw, 240px); aspect-ratio: 1; border-radius: 50%; background: #fff; color: var(--wine);
+    border: 8px solid var(--rose); box-shadow: 0 0 0 2px var(--champ), 0 20px 50px rgba(0,0,0,.35); font-size: 20px; display: grid; place-items: center; text-align: center; padding: 20px; }
+  .shutter:active { transform: scale(.97); }
+  .counter { text-align: center; font-size: 15px; color: var(--rose); }
+  .counter b { font-size: 28px; color: #fff; font-family: "Cormorant Garamond", Georgia, serif; }
+  .pending { background: #fff3d6; color: #5a3b00; border-radius: 12px; padding: 12px 14px; font-size: 14px; }
+  .pending.ok { background: #e3f3e8; color: #1f5134; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > * { flex: 1; }
+  .msg { text-align: center; padding: 40px 10px; }
+  .msg h2 { font-size: 32px; margin-bottom: 10px; }
+  /* Pop-up podziękowania */
+  .thanks { position: fixed; left: 50%; bottom: calc(28px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0;
+    width: min(92vw, 440px); background: #fff; color: var(--ink); border-radius: 18px; padding: 16px 18px; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+    display: flex; gap: 12px; align-items: center; transition: .35s ease; pointer-events: none; z-index: 20; }
+  .thanks.show { opacity: 1; transform: translate(-50%, 0); }
+  .thanks .mono { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--wine); color: var(--champ); display: grid; place-items: center;
+    font-family: "Cormorant Garamond", Georgia, serif; font-size: 18px; }
+  /* Kokardka i konfetti */
+  .bow { position: fixed; left: 50%; top: -120px; width: 120px; margin-left: -60px; z-index: 19; pointer-events: none; }
+  .bow.drop { animation: drop 1.6s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes drop { 0% { top: -120px; transform: rotate(-20deg); } 55% { top: 30vh; transform: rotate(8deg); } 75% { transform: rotate(-4deg); } 100% { top: 30vh; transform: rotate(0); opacity: 0; } }
+  .confetti { position: fixed; top: -10px; width: 9px; height: 14px; z-index: 18; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translate3d(var(--dx), 105vh, 0) rotate(var(--r)); } }
+  @media (prefers-reduced-motion: reduce) { .bow, .confetti { display: none; } .thanks { transition: none; } }
+  dialog { border: 0; border-radius: 18px; padding: 20px; width: min(92vw, 420px); color: var(--ink); }
+  dialog::backdrop { background: rgba(0,0,0,.5); }
+  .linkbox { word-break: break-all; font-size: 13px; background: var(--rose-2); padding: 10px; border-radius: 10px; margin: 10px 0; }
+</style>
+</head>
+<body>
+<main>
+  <!-- Ładowanie -->
+  <section id="s-loading" class="screen msg"><p>Otwieramy aparat…</p></section>
+
+  <!-- Błąd / brak linku -->
+  <section id="s-error" class="screen msg hidden">
+    <div class="monogram">M</div>
+    <h2>Ups</h2>
+    <p id="err-text">Otwórz swój osobisty link z SMS-a.</p>
+  </section>
+
+  <!-- Powitanie + licencja (jedno kliknięcie) -->
+  <section id="s-welcome" class="screen hidden">
+    <div class="monogram" id="w-mono">A&amp;T</div>
+    <h1 class="couple" id="w-couple"></h1>
+    <p class="date" id="w-date"></p>
+    <div class="card">
+      <p style="font-size:20px" class="serif">Cześć <span id="w-name"></span>!</p>
+      <p style="margin-top:6px">Masz <b id="w-limit">40</b> klatek, jak w aparacie jednorazowym. Każde zdjęcie trafi prosto do albumu Pary Młodej.</p>
+    </div>
+    <p class="license">Robiąc zdjęcia, przekazujesz je Parze Młodej i udzielasz jej nieodpłatnej licencji na ich prywatny użytek. Memento przechowuje je wyłącznie w celu świadczenia usługi.</p>
+    <div style="flex:1"></div>
+    <button class="big" id="btn-start">Zaczynamy</button>
+  </section>
+
+  <!-- Aparat -->
+  <section id="s-camera" class="screen hidden">
+    <h1 class="couple" id="c-couple" style="font-size:30px"></h1>
+    <div id="church" class="card hidden" style="text-align:center">
+      <p class="serif" style="font-size:24px">Trwa ceremonia</p>
+      <p class="small" style="color:var(--rose);margin-top:4px">Aparat włączy się sam po ślubie. Teraz patrzymy na Parę Młodą.</p>
+    </div>
+    <div class="shutter-wrap">
+      <button class="shutter serif" id="btn-shot" aria-label="Zrób zdjęcie">Zrób<br>zdjęcie</button>
+      <input type="file" id="file" accept="image/*" capture="environment" class="hidden">
+    </div>
+    <p class="counter">Zostało <b id="c-left">40</b> klatek</p>
+    <div id="pending" class="pending hidden"></div>
+    <div class="row">
+      <button class="secondary" id="btn-gallery">Wybierz z galerii</button>
+      <button class="secondary" id="btn-invite">Zaproś osobę obok</button>
+    </div>
+  </section>
+</main>
+
+<!-- Pop-up podziękowania -->
+<div class="thanks" id="thanks" role="status" aria-live="polite"><div class="mono" id="t-mono">A&amp;T</div><div id="t-text"></div></div>
+
+<!-- Kokardka (SVG) -->
+<svg class="bow hidden" id="bow" viewBox="0 0 120 90" aria-hidden="true">
+  <path d="M60 44 C40 10 6 12 10 40 C13 62 40 58 60 46Z" fill="#f3d3dc" stroke="#c9a86a" stroke-width="2"/>
+  <path d="M60 44 C80 10 114 12 110 40 C107 62 80 58 60 46Z" fill="#f3d3dc" stroke="#c9a86a" stroke-width="2"/>
+  <path d="M56 48 L40 86 L52 80 L58 88 L62 50Z" fill="#e8b4c3" stroke="#c9a86a" stroke-width="2"/>
+  <path d="M64 48 L80 86 L68 80 L62 88 L58 50Z" fill="#e8b4c3" stroke="#c9a86a" stroke-width="2"/>
+  <circle cx="60" cy="45" r="9" fill="#c9a86a"/>
+</svg>
+
+<!-- Zaproś osobę obok -->
+<dialog id="dlg-invite">
+  <form method="dialog" id="invite-form">
+    <h2 style="font-size:26px">Zaproś osobę obok</h2>
+    <p class="muted small">Dla kogoś, kto nie dostał SMS-a. Dostanie własny aparat i limit klatek.</p>
+    <label for="inv-name">Imię</label>
+    <input id="inv-name" autocomplete="off" maxlength="40" placeholder="np. Basia">
+    <div id="inv-result" class="hidden"><div class="linkbox" id="inv-link"></div>
+      <div class="row"><button type="button" id="inv-share">Udostępnij</button><button type="button" class="secondary" id="inv-copy">Kopiuj</button></div></div>
+    <p class="small" id="inv-err" style="color:var(--bad)"></p>
+    <div class="row" style="margin-top:12px"><button type="button" class="ghost" id="inv-close">Zamknij</button><button type="submit" id="inv-go">Utwórz link</button></div>
+  </form>
+</dialog>
+
+<script src="/queue.js"></script>
+<script src="/guest.js"></script>
+</body>
+</html>

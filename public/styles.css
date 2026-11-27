@@ -1,0 +1,29 @@
+:root {
+  color-scheme: light;
+  --wine: #5c1f33;
+  --wine-2: #7a2c46;
+  --rose: #f3d3dc;
+  --rose-2: #fbeef2;
+  --champ: #c9a86a;
+  --ink: #2a1a20;
+  --muted: #6d5a61;
+  --line: #ead9df;
+  --ok: #2f7d4f;
+  --warn: #a65b00;
+  --bad: #b3261e;
+}
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fff; }
+h1, h2, .serif { font-family: "Cormorant Garamond", Georgia, serif; line-height: 1.1; margin: 0; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; border: 0; border-radius: 12px; padding: 12px 18px; min-height: 44px; background: var(--wine); color: #fff; font-weight: 600; }
+button.secondary { background: var(--rose-2); color: var(--wine); border: 1px solid var(--rose); }
+button.ghost { background: transparent; color: var(--wine); padding: 8px 10px; min-height: 36px; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, a:focus-visible { outline: 3px solid var(--champ); outline-offset: 2px; }
+input, textarea, select { width: 100%; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; font-size: 16px; }
+label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.hidden { display: none !important; }

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Memento: panel pary</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  body { background: #fbf7f8; }
+  header.top { background: var(--wine); color: #fff; padding: 18px max(4vw, 16px); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header.top h1 { font-size: 30px; }
+  header.top .sub { color: var(--rose); font-size: 14px; }
+  main { max-width: 1240px; margin: 0 auto; padding: 20px max(4vw, 16px) 60px; display: grid; gap: 18px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+  .card h2 { font-size: 26px; margin-bottom: 4px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .stat b { display: block; font-family: "Cormorant Garamond", Georgia, serif; font-size: 34px; color: var(--wine); line-height: 1; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pill { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--rose-2); color: var(--wine); margin: 1px 2px 1px 0; white-space: nowrap; }
+  .pill.ok { background: #e3f3e8; color: var(--ok); }
+  .pill.warn { background: #fff3d6; color: var(--warn); }
+  .pill.bad { background: #fde7e5; color: var(--bad); }
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .ph { position: relative; border-radius: 12px; overflow: hidden; background: var(--rose-2); aspect-ratio: 1; }
+  .ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph .cap { position: absolute; inset: auto 0 0 0; background: linear-gradient(transparent, rgba(0,0,0,.7)); color: #fff; font-size: 12px; padding: 18px 8px 6px; }
+  .ph.hid img { opacity: .25; }
+  .ph button { position: absolute; top: 6px; right: 6px; min-height: 30px; padding: 4px 8px; font-size: 12px; background: rgba(255,255,255,.9); color: var(--wine); }
+  .linkbox { word-break: break-all; font-size: 13px; background: var(--rose-2); padding: 10px 12px; border-radius: 10px; }
+  .smslog { max-height: 340px; overflow: auto; font-size: 13px; }
+  .smslog div { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .smslog a { color: var(--wine); word-break: break-all; }
+  .note { font-size: 13px; color: var(--muted); }
+  .err { color: var(--bad); font-size: 14px; }
+  a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 12px; background: var(--wine); color: #fff; text-decoration: none; font-weight: 600; }
+  @media (max-width: 600px) { .hide-sm { display: none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1 id="h-title">Memento</h1><div class="sub" id="h-sub">Panel Pary Młodej</div></div>
+  <div class="row" id="h-actions"></div>
+</header>
+
+<main>
+  <!-- Tworzenie wesela (w produkcji: robi to sala albo para po zakupie) -->
+  <section id="v-create" class="card hidden" style="max-width:560px">
+    <h2>Załóż album weselny</h2>
+    <p class="note">W gotowym produkcie te dane wpisuje sala albo odczytuje je AI ze zdjęcia zaproszenia.</p>
+    <form id="f-create">
+      <label for="c-names">Imiona pary</label><input id="c-names" required placeholder="Ania i Tomek" maxlength="60">
+      <div class="grid2" style="gap:12px">
+        <div><label for="c-date">Data ślubu</label><input id="c-date" type="date" required></div>
+        <div><label for="c-time">Godzina ceremonii</label><input id="c-time" type="time" required value="14:00"></div>
+      </div>
+      <label for="c-limit">Limit zdjęć na gościa</label><input id="c-limit" type="number" min="5" max="200" value="40">
+      <label for="c-thanks">Podziękowanie (opcjonalnie, {imie} = imię gościa)</label>
+      <input id="c-thanks" placeholder="Ania i Tomek dziękują Ci, {imie}, za uchwycenie tej chwili!">
+      <p class="err" id="c-err"></p>
+      <button type="submit" style="margin-top:8px">Utwórz album</button>
+    </form>
+  </section>
+
+  <!-- Link dostępu po utworzeniu -->
+  <section id="v-created" class="card hidden" style="max-width:720px">
+    <h2>Album gotowy</h2>
+    <p>To jest Twój link do panelu. Zapisz go. W gotowym produkcie przychodzi mailem, zamiast hasła.</p>
+    <div class="linkbox" id="admin-link"></div>
+    <div class="row" style="margin-top:12px"><button id="btn-copy-admin" class="secondary">Kopiuj link</button><button id="btn-go">Przejdź do panelu</button></div>
+  </section>
+
+  <!-- Panel -->
+  <div id="v-panel" class="hidden" style="display:grid;gap:18px">
+    <div class="stats" id="stats"></div>
+
+    <div class="grid2">
+      <section class="card">
+        <h2>Goście</h2>
+        <p class="note">Wklej listę z Excela lub Google Sheets: imię, nazwisko, telefon. Jedna osoba w wierszu. Numery poprawimy sami.</p>
+        <textarea id="g-text" rows="6" placeholder="Marek Nowak	600 123 456&#10;Basia Kowalska;512-345-678&#10;Kuba Wiśniewski +48 501 222 333"></textarea>
+        <div class="row" style="margin-top:10px"><button id="btn-import">Dodaj gości</button><span class="note" id="g-msg"></span></div>
+      </section>
+
+      <section class="card">
+        <h2>SMS-y</h2>
+        <p class="note">Maks. 3 SMS-y na osobę. Cykl 2 i 3 trafiają tylko do osób, które tego potrzebują. Wysyłka falami, bez ciszy nocnej (23:00–8:00).</p>
+        <div class="row" style="margin:10px 0">
+          <button data-cycle="1">Cykl 1: zaproszenie</button>
+          <button data-cycle="2" class="secondary">Cykl 2: przypomnienie</button>
+          <button data-cycle="3" class="secondary">Cykl 3: dokończ rano</button>
+        </div>
+        <label class="row" style="font-weight:500;gap:8px"><input type="checkbox" id="sms-demo" checked style="width:auto"> Tryb demo: wysyłaj od razu, co 2–4 s</label>
+        <label for="sms-spread">Bez trybu demo: rozłóż wysyłkę na (minut)</label>
+        <input id="sms-spread" type="number" min="5" max="180" value="60" style="max-width:140px">
+        <div class="row" style="margin-top:12px"><button id="btn-pause" class="secondary"></button><span class="note" id="sms-msg"></span></div>
+        <p class="note" id="sms-provider"></p>
+      </section>
+    </div>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2>Lista gości</h2>
+        <div class="row"><label for="church" style="margin:0">Tryb kościół</label>
+          <select id="church" style="width:auto"><option value="auto">automatycznie</option><option value="on">włączony</option><option value="off">wyłączony</option></select></div></div>
+      <div class="scroll"><table id="t-guests"><thead><tr><th>Gość</th><th class="hide-sm">Telefon</th><th>Status</th><th class="num">Zdjęcia</th><th>SMS</th><th>Akcje</th></tr></thead><tbody></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <div class="row" style="justify-content:space-between"><h2>Album</h2>
+        <div class="row"><select id="ph-filter" style="width:auto"><option value="">Wszyscy goście</option></select><a class="btn" id="btn-zip" href="#">Pobierz ZIP</a></div></div>
+      <p class="note">Nazwy plików w ZIP: Imię_GG-MM_nr.jpg, w folderach według gości. Tytuły z AI dojdą w kolejnym etapie.</p>
+      <div class="photos" id="photos"></div>
+    </section>
+
+    <section class="card">
+      <h2>Historia SMS</h2>
+      <p class="note">W trybie symulacji SMS-y nie wychodzą naprawdę. Kliknij link, żeby otworzyć aparat jako ten gość (najlepiej na telefonie albo w oknie prywatnym).</p>
+      <div class="smslog" id="smslog"></div>
+    </section>
+  </div>
+</main>
+
+<script src="/admin.js"></script>
+</body>
+</html>
