@@ -68,6 +68,10 @@ app.use('/*', serveStatic({ root: './public' }));
 // ---------- wydarzenie (w produkcji: tworzy sala w swoim panelu albo para po płatności) ----------
 app.post('/api/events', async (c) => {
   const b = await c.req.json().catch(() => ({}));
+  // Na serwerze publicznym: tylko osoba znająca CREATE_KEY może zakładać albumy
+  if (process.env.CREATE_KEY && !safeEqual(sha256(String(b.createKey ?? '')), sha256(process.env.CREATE_KEY))) {
+    return c.json({ error: 'Nieprawidłowy kod dostępu.' }, 403);
+  }
   const coupleNames = String(b.coupleNames ?? '').trim();
   const date = String(b.date ?? '');
   const ceremonyTime = String(b.ceremonyTime ?? '');

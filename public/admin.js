@@ -39,7 +39,7 @@
     $('c-err').textContent = '';
     fetch('/api/events', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
       coupleNames: $('c-names').value, date: $('c-date').value, ceremonyTime: $('c-time').value,
-      photoLimit: Number($('c-limit').value), thankYou: $('c-thanks').value }) })
+      photoLimit: Number($('c-limit').value), thankYou: $('c-thanks').value, createKey: $('c-key').value }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j.adminLink) { $('c-err').textContent = j.error || 'Nie udało się.'; return; }
         $('admin-link').textContent = j.adminLink;

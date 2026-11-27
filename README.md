@@ -55,6 +55,20 @@ cloudflared tunnel --url http://localhost:3000
 ```
 (program `cloudflared` do pobrania ze strony Cloudflare). Panel otwieraj wtedy pod adresem `https://…trycloudflare.com/admin`.
 
+## Wersja live na Railway (stały adres HTTPS)
+
+1. Załóż konto na https://railway.com (logowanie przez GitHub).
+2. **New Project → Deploy from GitHub repo → PI0B0R/memento.**
+3. W usłudze dodaj **Volume** (dysk) z punktem montowania `/app/data`.
+4. W zakładce **Variables** ustaw:
+   - `DATA_DIR` = `/app/data`
+   - `MEMENTO_SECRET` = długi losowy ciąg znaków (szyfruje tokeny gości)
+   - `CREATE_KEY` = hasło, bez którego nikt obcy nie założy albumu na Twoim serwerze
+5. W **Settings → Networking** kliknij **Generate Domain**. Dostaniesz adres `https://…up.railway.app`.
+6. Otwórz `https://…up.railway.app/admin`, wpisz `CREATE_KEY` w polu „Kod dostępu” i załóż album.
+
+SMS-y zostają w symulacji, dopóki nie ustawisz `SMSAPI_TOKEN`. Każdy push na GitHub automatycznie aktualizuje wersję live.
+
 ## Testy
 
 ```
