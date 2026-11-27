@@ -1,0 +1,10 @@
+# Netlify publikuje tylko wersję pokazową (folder demo), bez budowania.
+[build]
+  publish = "demo"
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
